@@ -112,7 +112,7 @@ Saída do gate: uma linha por item, `<status> <id> (<incidente>)  baseline: <X> 
 O workflow [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda em todo `push` e `pull_request`: testes unitários, `docker compose up -d --build --wait` e o gate.
 
 - Execução aprovada na `main`: https://github.com/Renato27/desafio-arquitetura-era-ia-2/actions/runs/48070299552
-- Execução reprovada: https://github.com/Renato27/desafio-arquitetura-era-ia-2/actions/runs/48068912172 (vem do branch `demo/reverte-correcao-inc01`, que desfaz a chave por empresa do cache)
+- Execução reprovada: https://github.com/Renato27/desafio-arquitetura-era-ia-2/actions/runs/48071237648 (do [PR #1](https://github.com/Renato27/desafio-arquitetura-era-ia-2/pull/1), branch `demo/reverte-correcao-inc01`, que desfaz de propósito a chave por empresa do cache do INC-01; não deve receber merge)
 
 Testes unitários da defesa do INC-05: `app/tests/test_content_guard.py`.
 
