@@ -39,7 +39,7 @@ Três rodadas medidas, todas a partir de ambiente limpo:
 
 ```
 docker compose down -v && docker compose up -d --build --wait && python3 evals/gate.py
-  gate: APROVADO                      (27/27 PASS, duas vezes)
+  gate: APROVADO                      (todos os itens PASS; 28 desde o item novo do INC-06)
 git checkout --no-overlay v1-baseline -- app   (compose e otel da main)
   gate: REPROVADO (14 itens: 14 de incidente, 0 regressões, 0 erros de avaliador, 0 novos falhando)
 docker compose stop app && python3 evals/gate.py
