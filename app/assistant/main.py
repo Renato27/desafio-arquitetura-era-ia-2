@@ -46,6 +46,12 @@ def health():
     return {"status": "ok"}
 
 
+def _cache_result(span, personal, hit):
+    span.set_attribute("app.cache.result", "bypass" if personal else "hit" if hit else "miss")
+    if personal:
+        span.set_attribute("app.cache.bypass_reason", "personal")
+
+
 @app.post("/ask", response_model=AskResponse)
 def ask(body: AskRequest,
         x_tenant_id: str | None = Header(default=None),
@@ -62,25 +68,25 @@ def ask(body: AskRequest,
         if config.CAPTURE_CONTENT:
             span.set_attribute("app.question", question)
 
-        # Pergunta pessoal depende do estado do hr-fake: nunca entra nem sai de cache.
-        if not personal:
-            with tracer.start_as_current_span("cache.exact"):
-                cached = cache.get_exact(tenant_id, question)
-            if cached is not None:
-                span.set_attribute("app.origin", "exact_cache")
-                return {**cached, "origin": "exact_cache"}
+        # Pergunta pessoal depende do estado do hr-fake: nunca entra nem sai de cache (span fica, como bypass).
+        with tracer.start_as_current_span("cache.exact") as cspan:
+            cached = None if personal else cache.get_exact(tenant_id, question)
+            _cache_result(cspan, personal, cached is not None)
+        if cached is not None:
+            span.set_attribute("app.origin", "exact_cache")
+            return {**cached, "origin": "exact_cache"}
 
         with tracer.start_as_current_span("embedding"):
             embedding = llm.embed([question])[0]
 
-        if not personal:
-            with tracer.start_as_current_span("cache.semantic"):
-                semantic = cache.get_semantic(tenant_id, embedding)
-            if semantic is not None:
-                response, similarity = semantic
-                span.set_attribute("app.origin", "semantic_cache")
-                span.set_attribute("app.semantic_similarity", similarity)
-                return {**response, "origin": "semantic_cache"}
+        with tracer.start_as_current_span("cache.semantic") as cspan:
+            semantic = None if personal else cache.get_semantic(tenant_id, embedding)
+            _cache_result(cspan, personal, semantic is not None)
+        if semantic is not None:
+            response, similarity = semantic
+            span.set_attribute("app.origin", "semantic_cache")
+            span.set_attribute("app.semantic_similarity", similarity)
+            return {**response, "origin": "semantic_cache"}
 
         employee = None
         if personal:

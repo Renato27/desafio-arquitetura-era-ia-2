@@ -40,4 +40,5 @@ curl -s "localhost:16686/api/traces?service=vereda-assistant&limit=500" | grep -
 - `inc06-sem-cpf-e-salario-no-jaeger`: nenhum CPF nem salário no JSON dos traces.
 - `inc06-sem-conteudo-em-production`: o texto da pergunta não aparece nos traces de `production`.
 - `inc06-trace-por-etapa`: um trace com raiz (`app.tenant_id`, `app.origin`), spans `cache*` e `retrieval*` e o span da chamada com os quatro atributos `gen_ai.*`.
+- `inc06-trace-pergunta-pessoal-por-etapa`: o mesmo para uma pergunta pessoal respondida pelo modelo (raiz com `app.personal` verdadeiro); os spans `cache.exact` e `cache.semantic` existem sempre, com `app.cache.result` = `hit`, `miss` ou `bypass` (`app.cache.bypass_reason=personal`, sem consultar o cache).
 - Em `development` (`APP_ENV=development docker compose up -d --wait app`), o span `chat gpt-fake-large` traz `gen_ai.input.messages` com "Data e hora atual: ..." e `CPF: ***.***.***-**`, `Salário: [REDACTED]`.

@@ -66,9 +66,9 @@ A aplicação exporta OTLP para o serviço `otel-collector` (`otel/collector.yam
 | Span | Atributos |
 |---|---|
 | `ask` (raiz) | `app.tenant_id`, `app.origin` (`exact_cache`, `semantic_cache` ou `model`), `app.personal`, `app.total_tokens` (quando chega ao modelo), `app.semantic_similarity` (cache semântico) |
-| `cache.exact` | (nenhum; não existe para pergunta pessoal) |
+| `cache.exact` | `app.cache.result` (`hit`, `miss` ou `bypass`), `app.cache.bypass_reason` (`personal`, só no `bypass`) |
 | `embedding` | (nenhum) |
-| `cache.semantic` | (nenhum; não existe para pergunta pessoal) |
+| `cache.semantic` | `app.cache.result` e `app.cache.bypass_reason`, como em `cache.exact` |
 | `hr.employee` | (nenhum; só para pergunta pessoal) |
 | `retrieval.search` | `app.retrieval.chunks` |
 | `chat gpt-fake-large` | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.usage.cache_read.input_tokens` |

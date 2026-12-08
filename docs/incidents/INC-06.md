@@ -1,7 +1,7 @@
 # INC-06: CPF e salário na telemetria
 - Relato original: [incidents/INC-06-dados-pessoais-na-telemetria.md](../../incidents/INC-06-dados-pessoais-na-telemetria.md)
 - ADR da correção: [ADR-0005](../adr/0005-telemetria-captura-por-ambiente-e-redacao-no-collector.md)
-- Itens da suíte: `inc06-sem-cpf-e-salario-no-jaeger`, `inc06-sem-conteudo-em-production`, `inc06-trace-por-etapa`
+- Itens da suíte: `inc06-sem-cpf-e-salario-no-jaeger`, `inc06-sem-conteudo-em-production`, `inc06-trace-por-etapa`, `inc06-trace-pergunta-pessoal-por-etapa`
 
 ## Reprodução (aplicação recebida, ambiente limpo)
 ```bash
