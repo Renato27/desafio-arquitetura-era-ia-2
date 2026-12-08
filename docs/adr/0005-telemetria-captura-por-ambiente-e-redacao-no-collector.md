@@ -26,7 +26,7 @@ Duas necessidades ao mesmo tempo: o suporte precisa ver o que o assistente receb
 
 ## Consequências
 
-- Melhor: o suporte vê as mensagens enviadas ao modelo em `development`; nada de conteúdo em `production`; CPF e salário não chegam ao Jaeger em nenhum ambiente, nem se o código capturar por engano. Prova medida: rodada com o `app/` da `v1-baseline` e o compose/otel da `main` reprovou 13 itens, mas `inc06-sem-cpf-e-salario-no-jaeger` passou, porque a redação está no Collector.
+- Melhor: o suporte vê as mensagens enviadas ao modelo em `development`; nada de conteúdo em `production`; CPF e salário não chegam ao Jaeger em nenhum ambiente, nem se o código capturar por engano. Prova medida: rodada com o `app/` da `v1-baseline` e o compose/otel da `main` reprovou 14 itens, mas `inc06-sem-cpf-e-salario-no-jaeger` passou, porque a redação está no Collector.
 - Pior: mais um serviço no caminho dos traces; a aplicação depende de o Collector estar de pé na subida (`depends_on`), e sem ele não há traces.
 - Vigiar, riscos residuais: a redação é por regex, então outros formatos de dado pessoal (RG, telefone, e-mail, salário fora dos padrões) escapam; em `development` a resposta do modelo e o contexto aparecem nos traces, por isso a captura só vale lá. A regra de "valores a partir de R$ 1.000" também redige valores de política (por exemplo, um benefício acima desse valor) nos atributos capturados.
 

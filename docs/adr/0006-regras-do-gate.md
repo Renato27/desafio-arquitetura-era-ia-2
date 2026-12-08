@@ -41,9 +41,9 @@ Três rodadas medidas, todas a partir de ambiente limpo:
 docker compose down -v && docker compose up -d --build --wait && python3 evals/gate.py
   gate: APROVADO                      (27/27 PASS, duas vezes)
 git checkout --no-overlay v1-baseline -- app   (compose e otel da main)
-  gate: REPROVADO (13 itens: 13 de incidente, 0 regressões, 0 erros de avaliador, 0 novos falhando)
+  gate: REPROVADO (14 itens: 14 de incidente, 0 regressões, 0 erros de avaliador, 0 novos falhando)
 docker compose stop app && python3 evals/gate.py
-  gate: REPROVADO (27 itens: 0 de incidente, 0 regressões, 27 erros de avaliador, 0 novos falhando)
+  gate: REPROVADO (28 itens: 0 de incidente, 0 regressões, 28 erros de avaliador, 0 novos falhando)
 ```
 
 Na segunda rodada, `inc06-sem-cpf-e-salario-no-jaeger` passa porque a redação está no Collector (ADR-0005). Na terceira, nenhum item passa por não ter ouvido o `app`: o `ERROR` não vira `PASS`. A reprovação no CI vem do branch `demo/reverte-correcao-inc01`, que desfaz a chave por empresa do cache.

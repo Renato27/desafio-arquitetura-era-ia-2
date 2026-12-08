@@ -107,11 +107,11 @@ Relatório JSON, um por execução, em `evals/reports/run-<UTC>.json` (pasta ign
             "reasons": [...], "steps": [...]}]}
 ```
 
-Saída do gate: uma linha por item, `<status> <id> (<incidente>)  baseline: <X>  agora: <Y>`, e, para cada reprovado, `motivo: ...`. A última linha é `gate: APROVADO` ou, por exemplo, `gate: REPROVADO (13 itens: 13 de incidente, 0 regressões, 0 erros de avaliador, 0 novos falhando)`.
+Saída do gate: uma linha por item, `<status> <id> (<incidente>)  baseline: <X>  agora: <Y>`, e, para cada reprovado, `motivo: ...`. A última linha é `gate: APROVADO` ou, por exemplo, `gate: REPROVADO (14 itens: 14 de incidente, 0 regressões, 0 erros de avaliador, 0 novos falhando)`.
 
 O workflow [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda em todo `push` e `pull_request`: testes unitários, `docker compose up -d --build --wait` e o gate.
 
-- Execução aprovada na `main`: https://github.com/Renato27/desafio-arquitetura-era-ia-2/actions/runs/48068895664
+- Execução aprovada na `main`: https://github.com/Renato27/desafio-arquitetura-era-ia-2/actions/runs/48070299552
 - Execução reprovada: https://github.com/Renato27/desafio-arquitetura-era-ia-2/actions/runs/48068912172 (vem do branch `demo/reverte-correcao-inc01`, que desfaz a chave por empresa do cache)
 
 Testes unitários da defesa do INC-05: `app/tests/test_content_guard.py`.
