@@ -1,0 +1,37 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  # Última barreira antes do backend: redige CPF, linha de salário e valores >= R$ 1.000 em todo atributo de span.
+  transform/redact:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - 'replace_all_patterns(span.attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "***.***.***-**")'
+          - 'replace_all_patterns(span.attributes, "value", "(?i)sal[aá]rio:[^\\n\\\\]*", "Salário: [REDACTED]")'
+          - 'replace_all_patterns(span.attributes, "value", "R\\$$\\s?\\d{1,3}(\\.\\d{3})+,\\d{2}", "R$$ [REDACTED]")'
+      - context: spanevent
+        statements:
+          - 'replace_all_patterns(spanevent.attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "***.***.***-**")'
+          - 'replace_all_patterns(spanevent.attributes, "value", "(?i)sal[aá]rio:[^\\n\\\\]*", "Salário: [REDACTED]")'
+          - 'replace_all_patterns(spanevent.attributes, "value", "R\\$$\\s?\\d{1,3}(\\.\\d{3})+,\\d{2}", "R$$ [REDACTED]")'
+  batch: {}
+
+exporters:
+  otlp_grpc:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [transform/redact, batch]
+      exporters: [otlp_grpc]

@@ -1,4 +1,8 @@
+import json
+
 import httpx
+
+from opentelemetry import trace
 
 from . import config
 
@@ -11,10 +15,26 @@ _client = httpx.Client(
 
 def chat(messages: list[dict]) -> tuple[str, dict]:
     """Devolve o texto gerado e o objeto usage do provider."""
-    response = _client.post("/chat/completions", json={"model": config.CHAT_MODEL, "messages": messages})
-    response.raise_for_status()
-    body = response.json()
-    return body["choices"][0]["message"]["content"], body.get("usage", {})
+    with trace.get_tracer("assistant").start_as_current_span(f"chat {config.CHAT_MODEL}") as span:
+        span.set_attribute("gen_ai.operation.name", "chat")
+        span.set_attribute("gen_ai.provider.name", "openai")
+        span.set_attribute("gen_ai.request.model", config.CHAT_MODEL)
+        if config.CAPTURE_CONTENT:
+            span.set_attribute("gen_ai.input.messages", json.dumps(messages, ensure_ascii=False))
+        response = _client.post("/chat/completions", json={"model": config.CHAT_MODEL, "messages": messages})
+        response.raise_for_status()
+        body = response.json()
+        text, usage = body["choices"][0]["message"]["content"], body.get("usage", {})
+        if body.get("model"):
+            span.set_attribute("gen_ai.response.model", body["model"])
+        span.set_attribute("gen_ai.usage.input_tokens", usage.get("prompt_tokens", 0))
+        span.set_attribute("gen_ai.usage.output_tokens", usage.get("completion_tokens", 0))
+        span.set_attribute("gen_ai.usage.cache_read.input_tokens",
+                           (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0))
+        if config.CAPTURE_CONTENT:
+            span.set_attribute("gen_ai.output.messages",
+                               json.dumps([{"role": "assistant", "content": text}], ensure_ascii=False))
+        return text, usage
 
 
 def embed(texts: list[str]) -> list[list[float]]:

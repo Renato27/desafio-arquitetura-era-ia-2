@@ -1,6 +1,8 @@
 import os
 
 APP_ENV = os.environ.get("APP_ENV", "production")
+# Única decisão de captura de conteúdo (pergunta, mensagens, resposta) nos spans.
+CAPTURE_CONTENT = APP_ENV == "development"
 
 PROVIDER_BASE_URL = os.environ.get("PROVIDER_BASE_URL", "http://provider-fake:8090/openai/v1")
 PROVIDER_API_KEY = os.environ.get("FAKE_OPENAI_KEY", "")
